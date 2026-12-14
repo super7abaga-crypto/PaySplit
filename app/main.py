@@ -449,7 +449,7 @@ def simulate_payin(reference: str, request: Request, csrf: str = Form(""),
     if not settings.sandbox_simulation_enabled or settings.paystack_mode == "live":
         raise HTTPException(403, "Simulation is disabled")
     payin = db.scalar(select(PayIn).where(PayIn.reference == reference))
-    if not payin or payin.user_id != user.id:
+    if not payin or (payin.user_id != user.id and user.role != "admin"):
         raise HTTPException(404, "Pay-in not found")
     if payin.status == "confirmed":
         return RedirectResponse(f"/payins/{reference}?err=Already+confirmed", status_code=303)

@@ -7,7 +7,7 @@ PASS  statement page
 PASS  admin console  
 PASS  ledger balanced on prod  
 PASS  ledger page  
-FAIL  live paystack charge created  ref=PS-7d75712c04064552b094 account=none
+PASS  live paystack charge created  ref=PS-6591197a8b0f4e9782dc account=1260616096
 PASS  paystack reference stored  
 FAIL  simulated confirmation accepted  
 PASS  pay-in confirmed  

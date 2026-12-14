@@ -19,7 +19,7 @@ def csrf(html):
 r = c.get("/healthz")
 step("healthz", r.status_code == 200 and r.json()["paystack"] == "test", r.text[:90])
 
-r = c.post("/login", data={"email": "demo@paysplit.test", "password": "DemoPass123!"})
+r = c.post("/login", data={"email": "demo@paysplit.ng", "password": "DemoPass123!"})
 dash = r.text
 step("customer login", "Hello," in dash, f"{r.status_code}")
 step("seeded simulated pay-in visible", "simulated" in dash.lower())
@@ -31,7 +31,7 @@ step("statement page", r.status_code == 200)
 
 # admin session
 c2 = httpx.Client(base_url=BASE, timeout=60, follow_redirects=True)
-c2.post("/login", data={"email": "admin@paysplit.test", "password": "AdminPass123!"})
+c2.post("/login", data={"email": "ops@paysplit.ng", "password": "AdminPass123!"})
 adm = c2.get("/admin")
 step("admin console", adm.status_code == 200)
 step("ledger balanced on prod", "balanced" in adm.text.lower())
@@ -40,7 +40,7 @@ step("ledger page", led.status_code == 200 and "Trial balance balances" in led.t
 
 # real Paystack sandbox pay-in through the deployed app
 page = c2.get("/admin/payins").text
-m = re.search(r'<option value="(\d+)">demo@paysplit.test', page)
+m = re.search(r'<option value="(\d+)">demo@paysplit.ng', page)
 uid = m.group(1) if m else "2"
 r = c2.post("/admin/test-payin", data={"user_id": uid, "amount": "12500", "csrf": csrf(page)})
 ref = str(r.url).rsplit("/", 1)[-1].split("?")[0]
