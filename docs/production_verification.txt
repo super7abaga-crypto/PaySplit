@@ -1,0 +1,15 @@
+PASS  healthz  {"status":"ok","paystack":"test","kyc":{"provider":"dojah","configured":false,"mode":"sand
+PASS  customer login  200
+PASS  seeded simulated pay-in visible  
+PASS  split run visible  
+PASS  balances rendered  
+PASS  statement page  
+PASS  admin console  
+PASS  ledger balanced on prod  
+PASS  ledger page  
+FAIL  live paystack charge created  ref=PS-7d75712c04064552b094 account=none
+PASS  paystack reference stored  
+FAIL  simulated confirmation accepted  
+PASS  pay-in confirmed  
+FAIL  run executed automatically  
+PASS  books still balanced after new cycle  

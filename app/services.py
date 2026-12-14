@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import smtplib
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -66,9 +67,15 @@ def send_notification(db: Session, user: User | None, recipient: str, subject: s
 
 
 # -------------------------------------------------------------------------- onboarding
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
+
+
 def create_user(db: Session, email: str, full_name: str, password: str,
                 role: str = "customer", email_verified: bool = False) -> User:
     email = email.strip().lower()
+    if not EMAIL_RE.match(email):
+        # Paystack rejects non-deliverable domains (e.g. .test), so refuse early.
+        raise ValueError("Enter a valid email address with a real domain")
     if db.scalar(select(User).where(User.email == email)):
         raise ValueError("An account with that email already exists")
 

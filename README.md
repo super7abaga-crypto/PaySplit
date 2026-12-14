@@ -46,14 +46,14 @@ SQLAlchemy URL; SQLite is the default and is what the deployed demo currently us
 
 ## Demo walkthrough (5 minutes)
 
-1. Sign in as `admin@paysplit.test` / `AdminPass123!` (change this on a real deployment).
+1. Sign in as `ops@paysplit.ng` / `AdminPass123!` (change this on a real deployment).
 2. `/admin/users` shows the demo worker; KYC state and manual review live here.
 3. `/admin/payins` → create a sandbox pay-in for the verified user. Paystack returns a
    real test account number for that exact amount.
 4. Open the pay-in and press **Simulate sandbox confirmation**. This runs the same
    confirmation path a signed webhook would, posts the ledger entry flagged
    `simulated=true`, and executes the split run automatically.
-5. Sign in as `demo@paysplit.test` / `DemoPass123!` to see the split, the statement and
+5. Sign in as `demo@paysplit.ng` / `DemoPass123!` to see the split, the statement and
    the receipt.
 
 ## Tests

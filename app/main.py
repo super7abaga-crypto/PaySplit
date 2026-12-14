@@ -50,7 +50,7 @@ def init_db() -> None:
 
 def seed(db: Session) -> None:
     """Creates the operator admin and, outside production, a demo customer."""
-    admin_email = os.getenv("ADMIN_EMAIL", "admin@paysplit.test").lower()
+    admin_email = os.getenv("ADMIN_EMAIL", "ops@paysplit.ng").lower()
     admin_password = os.getenv("ADMIN_PASSWORD", "AdminPass123!")
     admin = db.scalar(select(User).where(User.email == admin_email))
     if not admin:
@@ -59,7 +59,7 @@ def seed(db: Session) -> None:
         log.info("Seeded admin account %s", admin_email)
 
     if os.getenv("SEED_DEMO", "true").lower() == "true":
-        demo_email = os.getenv("DEMO_EMAIL", "demo@paysplit.test").lower()
+        demo_email = os.getenv("DEMO_EMAIL", "demo@paysplit.ng").lower()
         demo = db.scalar(select(User).where(User.email == demo_email))
         if not demo:
             demo = services.create_user(db, demo_email, "Demo Worker", "DemoPass123!",
