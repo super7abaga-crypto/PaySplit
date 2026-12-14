@@ -66,8 +66,39 @@ def seed(db: Session) -> None:
                                         role="customer", email_verified=True)
             services.create_wallet(db, demo, "Rent", "goal")
             services.create_wallet(db, demo, "Savings", "savings")
+            demo.kyc_status = "verified"
+            demo.kyc_provider = "manual_review"
+            demo.kyc_detail = "Seeded demo account, manually reviewed for sandbox walkthrough"
             log.info("Seeded demo customer %s", demo_email)
+        if os.getenv("SEED_DEMO_FLOW", "true").lower() == "true":
+            _seed_demo_flow(db, demo)
     db.commit()
+
+
+def _seed_demo_flow(db: Session, demo: User) -> None:
+    """One simulated salary cycle so the dashboards are not empty on first visit.
+
+    Every entry it creates is flagged simulated and labelled as such in the ledger.
+    """
+    from .models import PayIn, SplitRule
+    if db.scalar(select(func.count(PayIn.id)).where(PayIn.user_id == demo.id)):
+        return
+    wallets = {w.name: w for w in db.scalars(select(Wallet).where(Wallet.user_id == demo.id))}
+    db.add_all([
+        SplitRule(user_id=demo.id, label="Rent", rule_type="fixed", value=150_000,
+                  target_type="wallet", wallet_id=wallets["Rent"].id, position=1),
+        SplitRule(user_id=demo.id, label="Savings", rule_type="percent", value=2_000,
+                  target_type="wallet", wallet_id=wallets["Savings"].id, position=2),
+    ])
+    db.flush()
+    payin = PayIn(user_id=demo.id, reference=f"PS-DEMO-{uuid.uuid4().hex[:8]}",
+                  provider="paystack", amount=850_000, status="pending",
+                  channel="bank_transfer", account_number="1260251640",
+                  account_name="PAYSTACK CHECKOUT", bank_name="Test Bank")
+    db.add(payin)
+    db.flush()
+    services.confirm_payin(db, payin, simulated=True, channel="bank_transfer")
+    log.info("Seeded simulated demo pay-in %s", payin.reference)
 
 
 @app.on_event("startup")
