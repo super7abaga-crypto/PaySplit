@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}{% block content %}
+<h1>Operator console</h1><p class="lede">Live state of the sandbox: providers, ledger integrity and money flow.</p>
+<div class="grid g3">
+<div class="card"><h3>Users</h3><div class="kpi">{{ stats.users }}</div><div class="muted" style="font-size:13px">{{ stats.verified }} KYC verified</div></div>
+<div class="card"><h3>Pay-ins</h3><div class="kpi">{{ stats.confirmed }}/{{ stats.payins }}</div><div class="muted" style="font-size:13px">confirmed of created</div></div>
+<div class="card"><h3>Confirmed volume</h3><div class="kpi">{{ stats.volume|money }}</div><div class="muted" style="font-size:13px">{{ stats.runs }} split runs</div></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+<div class="card"><h3>Ledger integrity</h3>
+<div class="kpi small">{% if tb.balanced %}<span class="tag ok">balanced</span>{% else %}<span class="tag bad">unbalanced</span>{% endif %}</div>
+<ul class="list" style="margin-top:10px">
+<li><span class="muted">Entries</span><span>{{ tb.entries }}</span></li>
+<li><span class="muted">Total debits</span><span>{{ tb.total_debit|money }}</span></li>
+<li><span class="muted">Total credits</span><span>{{ tb.total_credit|money }}</span></li>
+</ul>
+<a class="btn ghost sm" href="/admin/ledger">Open ledger</a></div>
+<div class="card"><h3>Providers</h3>
+<ul class="list">
+<li><span class="muted">Paystack</span><span class="tag {{ 'ok' if paystack_mode=='test' else 'bad' }}">{{ paystack_mode }}</span></li>
+<li><span class="muted">Dedicated NUBAN</span><span>{% if dva.available %}<span class="tag ok">available</span>{% else %}<span class="tag warn">unavailable</span>{% endif %}</span></li>
+<li><span class="muted">KYC / liveness</span><span>{% if kyc.configured %}<span class="tag ok">configured</span>{% else %}<span class="tag bad">not configured</span>{% endif %}</span></li>
+</ul>
+<div class="muted" style="font-size:12.5px">{{ dva.detail }}</div>
+<a class="btn ghost sm" href="/admin/payins" style="margin-top:10px">Test pay-in</a></div>
+</div>
+<h2>Recent pay-ins</h2>
+<div class="card">
+<table><thead><tr><th>Reference</th><th>User</th><th class="num">Amount</th><th>Status</th><th>Created</th></tr></thead><tbody>
+{% for p in payins %}<tr><td class="mono"><a href="/payins/{{ p.reference }}">{{ p.reference }}</a></td><td>{{ p.user.email }}</td>
+<td class="num">{{ p.amount|money }}</td><td>{% if p.status=='confirmed' %}<span class="tag ok">confirmed</span>{% elif p.status=='failed' %}<span class="tag bad">failed</span>{% else %}<span class="tag warn">{{ p.status }}</span>{% endif %}</td>
+<td class="muted">{{ p.created_at|dt }}</td></tr>{% endfor %}
+</tbody></table>
+</div>
+<h2>Recent runs</h2>
+<div class="card">
+<table><thead><tr><th>Run</th><th>User</th><th class="num">Total</th><th>Status</th><th>Trigger</th></tr></thead><tbody>
+{% for r in runs %}<tr><td>#{{ r.id }}</td><td>{{ r.user.email if r.user }}</td><td class="num">{{ r.total_amount|money }}</td>
+<td>{% if r.status=='completed' %}<span class="tag ok">completed</span>{% elif r.status=='failed' %}<span class="tag bad">failed</span>{% else %}<span class="tag warn">{{ r.status }}</span>{% endif %}</td>
+<td class="muted">{{ r.trigger }}</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

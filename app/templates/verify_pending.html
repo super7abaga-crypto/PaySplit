@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:560px;margin:20px auto">
+  <h1>Check your email</h1>
+  {% if email %}<p class="lede">We created {{ email }}. Confirm the address to activate salary splitting.</p>{% endif %}
+  {% if link %}
+  <div class="card">
+    <h3>Verification link</h3>
+    <p class="muted">No email provider is configured on this deployment (SMTP_HOST is unset), so the link is shown here instead of being emailed. This is a real, single-use token that expires in 24 hours.</p>
+    <p class="mono" style="word-break:break-all"><a href="{{ link }}">{{ link }}</a></p>
+  </div>
+  {% endif %}
+  <p class="muted" style="margin-top:14px"><a href="/login">Back to sign in</a></p>
+</div>
+{% endblock %}

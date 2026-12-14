@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Split rules{% endblock %}{% block content %}
+<h1>Split rules</h1><p class="lede">Fixed amounts are applied first, in order. Percentages then apply to what remains, and anything unallocated stays in your Main wallet.</p>
+<div class="card">
+{% if rules %}
+<table><thead><tr><th>#</th><th>Label</th><th>Type</th><th class="num">Value</th><th>Destination</th><th>State</th><th></th></tr></thead><tbody>
+{% for r in rules %}<tr>
+<td>{{ r.position }}</td><td>{{ r.label }}</td><td>{{ r.rule_type }}</td>
+<td class="num">{% if r.rule_type=='percent' %}{{ r.value|bps }}{% else %}{{ r.value|money }}{% endif %}</td>
+<td>{% if r.target_type=='wallet' %}Wallet #{{ r.wallet_id }}{% else %}Beneficiary #{{ r.beneficiary_id }}{% endif %}</td>
+<td>{% if r.active %}<span class="tag ok">active</span>{% else %}<span class="tag">paused</span>{% endif %}</td>
+<td style="white-space:nowrap">
+ <form method="post" action="/splits/{{ r.id }}/toggle" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm ghost" type="submit">{{ 'Pause' if r.active else 'Resume' }}</button></form>
+ <form method="post" action="/splits/{{ r.id }}/delete" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm ghost" type="submit">Remove</button></form>
+</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No rules yet.</p>{% endif %}
+</div>
+<h2>Add a rule</h2>
+<div class="card"><form method="post" action="/splits">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="row">
+<div><label>Label</label><input name="label" placeholder="Rent" required></div>
+<div><label>Type</label><select name="rule_type"><option value="percent">percent</option><option value="fixed">fixed</option></select></div>
+<div><label>Value (NGN or %)</label><input name="value" placeholder="30 or 25000" required></div>
+<div><label>Destination</label><select name="target" required>
+<option value="">Select destination</option>
+{% for w in wallets %}<option value="wallet:{{ w.id }}">Wallet · {{ w.name }}</option>{% endfor %}
+{% for b in beneficiaries %}<option value="beneficiary:{{ b.id }}">Beneficiary · {{ b.name }} ({{ b.account_number }})</option>{% endfor %}
+</select></div>
+</div>
+<div style="margin-top:14px"><button type="submit">Save rule</button></div>
+</form></div>
+{% endblock %}

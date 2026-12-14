@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Runs{% endblock %}{% block content %}
+<h1>Split runs</h1><p class="lede">A run is the immutable record of how one pay-in was distributed. Failed legs keep the money earmarked and can be retried.</p>
+{% for r in runs %}
+<div class="card" style="margin-bottom:14px">
+<div class="row" style="align-items:center">
+  <div><h3 style="margin:0">Run #{{ r.id }}</h3><div class="muted" style="font-size:13px">{{ r.trigger }} · {{ r.created_at|dt }}</div></div>
+  <div style="text-align:right"><div class="kpi small">{{ r.total_amount|money }}</div>
+  {% if r.status=='completed' %}<span class="tag ok">completed</span>{% elif r.status=='failed' %}<span class="tag bad">failed</span>{% elif r.status=='partial' %}<span class="tag warn">partial</span>{% else %}<span class="tag">{{ r.status }}</span>{% endif %}</div>
+</div>
+{% if r.allocations %}
+<table style="margin-top:12px"><thead><tr><th>Label</th><th>Target</th><th class="num">Amount</th><th>Status</th><th>Detail</th><th></th></tr></thead><tbody>
+{% for a in r.allocations %}<tr><td>{{ a.label }}</td><td>{{ a.target_type }} #{{ a.target_id }}</td><td class="num">{{ a.amount|money }}</td>
+<td>{% if a.status in ['credited','paid'] %}<span class="tag ok">{{ a.status }}</span>{% elif a.status=='failed' %}<span class="tag bad">failed</span>{% else %}<span class="tag warn">{{ a.status }}</span>{% endif %}</td>
+<td class="muted" style="font-size:12.5px">{{ a.error or a.provider_reference or '' }}</td>
+<td>{% if a.status=='failed' %}<form method="post" action="/allocations/{{ a.id }}/retry"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm ghost" type="submit">Retry</button></form>{% endif %}</td></tr>{% endfor %}
+<tr><td colspan="2" class="muted">Unallocated (stays in Main)</td><td class="num">{{ r.unallocated_amount|money }}</td><td colspan="3"></td></tr>
+</tbody></table>
+{% endif %}
+{% if r.error %}<div class="flash err" style="margin-top:10px">{{ r.error }}</div>{% endif %}
+<form method="post" action="/runs/{{ r.id }}/execute" style="margin-top:10px"><input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="sm ghost" type="submit">Run now</button></form>
+</div>
+{% else %}<div class="card"><p class="muted">No runs yet. Create a pay-in to see the engine work.</p></div>{% endfor %}
+{% endblock %}

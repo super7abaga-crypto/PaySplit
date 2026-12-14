@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Hello, {{ user.full_name.split(' ')[0] }}</h1>
+<p class="lede">Everything below is derived from the ledger, in kobo, at the moment you loaded this page.</p>
+<div class="grid g3">
+  <div class="card"><h3>Total balance</h3><div class="kpi">{{ total|money }}</div>
+    <div class="muted" style="font-size:13px">across {{ wallets|length }} wallet(s)</div></div>
+  <div class="card"><h3>Identity</h3>
+    <div class="kpi small">
+      {% if user.kyc_status=='verified' %}<span class="tag ok">KYC verified</span>
+      {% elif user.kyc_status=='rejected' %}<span class="tag bad">KYC rejected</span>
+      {% else %}<span class="tag warn">KYC {{ user.kyc_status }}</span>{% endif %}
+      {% if user.email_verified %}<span class="tag ok">email verified</span>{% else %}<span class="tag bad">email unverified</span>{% endif %}
+    </div>
+    <div class="muted" style="font-size:13px;margin-top:8px">Provider: {{ user.kyc_provider or kyc.provider }}{% if not kyc.configured %} (not configured){% endif %}</div>
+    <div style="margin-top:10px"><a class="btn ghost sm" href="/kyc">Manage KYC</a></div>
+  </div>
+  <div class="card"><h3>Salary collection</h3>
+    {% if user.can_receive_salary %}<div class="kpi small">Ready</div>
+      <div class="muted" style="font-size:13px">Create a pay-in to get a sandbox transfer account.</div>
+      <div style="margin-top:10px"><a class="btn sm" href="/payins">New pay-in</a></div>
+    {% else %}<div class="kpi small">Blocked</div>
+      <div class="muted" style="font-size:13px">Verify your email and complete KYC to collect salary.</div>
+    {% endif %}
+  </div>
+</div>
+
+<h2>Wallets</h2>
+<div class="grid g3">
+  {% for w in wallets %}
+  <div class="card tight"><h3>{{ w.name }}{% if w.is_primary %} · primary{% endif %}</h3>
+    <div class="kpi small">{{ balances[w.id]|money }}</div>
+    <a class="muted" style="font-size:12.5px" href="/statement?wallet_id={{ w.id }}">View statement</a></div>
+  {% endfor %}
+</div>
+
+<h2>Active split rules</h2>
+<div class="card">
+{% if rules %}
+<table><thead><tr><th>#</th><th>Label</th><th>Type</th><th class="num">Value</th><th>Destination</th></tr></thead><tbody>
+{% for r in rules %}<tr><td>{{ r.position }}</td><td>{{ r.label }}</td><td>{{ r.rule_type }}</td>
+<td class="num">{% if r.rule_type=='percent' %}{{ r.value|bps }}{% else %}{{ r.value|money }}{% endif %}</td>
+<td>{{ r.target_type }}{% if r.target_type=='wallet' %} #{{ r.wallet_id }}{% else %} #{{ r.beneficiary_id }}{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No rules yet. <a href="/splits">Add your first rule</a>.</p>{% endif %}
+</div>
+
+<h2>Recent pay-ins</h2>
+<div class="card">
+{% if payins %}
+<table><thead><tr><th>Reference</th><th class="num">Amount</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>
+{% for p in payins %}<tr><td class="mono">{{ p.reference }}</td><td class="num">{{ p.amount|money }}</td>
+<td>{% if p.status=='confirmed' %}<span class="tag ok">confirmed</span>{% elif p.status=='failed' %}<span class="tag bad">failed</span>{% else %}<span class="tag warn">{{ p.status }}</span>{% endif %}
+{% if p.simulated %}<span class="tag warn">simulated</span>{% endif %}</td>
+<td class="muted">{{ p.created_at|dt }}</td><td><a href="/payins/{{ p.reference }}">Open</a></td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No pay-ins yet.</p>{% endif %}
+</div>
+
+<h2>Recent split runs</h2>
+<div class="card">
+{% if runs %}
+<table><thead><tr><th>Run</th><th class="num">Total</th><th class="num">Allocated</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in runs %}<tr><td>#{{ r.id }} <span class="muted">{{ r.trigger }}</span></td><td class="num">{{ r.total_amount|money }}</td>
+<td class="num">{{ r.allocated_amount|money }}</td>
+<td>{% if r.status=='completed' %}<span class="tag ok">completed</span>{% elif r.status=='failed' %}<span class="tag bad">failed</span>{% else %}<span class="tag warn">{{ r.status }}</span>{% endif %}</td>
+<td><a href="/runs">Details</a></td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No runs yet.</p>{% endif %}
+</div>
+{% endblock %}

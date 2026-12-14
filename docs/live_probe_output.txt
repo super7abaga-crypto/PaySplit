@@ -1,0 +1,7 @@
+mode: test
+balance: [{'currency': 'NGN', 'balance': 0}]
+banks: 300 NGN banks
+charge: {'reference': 'PS-PROBE-213144', 'status': 'pending_bank_transfer', 'account_number': '1260251640', 'account_name': 'PAYSTACK CHECKOUT'} Test Bank
+verify: ongoing 250000 NGN
+dedicated_nuban_available: False | Dedicated NUBAN is not available for your business
+transfer_recipient_error: Sorry, We can't make the transfer to this recipient at the moment

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:420px;margin:20px auto">
+  <h1>Sign in</h1>
+  <p class="lede">Access your PaySplit dashboard.</p>
+  <div class="card">
+    <form method="post" action="/login">
+      <label>Email</label><input name="email" type="email" required autofocus>
+      <label>Password</label><input name="password" type="password" required>
+      <div style="margin-top:16px"><button type="submit">Sign in</button></div>
+    </form>
+  </div>
+  <p class="muted" style="margin-top:14px">New here? <a href="/register">Create an account</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Pay-ins{% endblock %}{% block content %}
+<h1>Salary pay-ins</h1><p class="lede">Each pay-in asks Paystack for a real sandbox transfer account for the exact amount. Confirmation arrives by signed webhook.</p>
+<div class="card">
+{% if payins %}
+<table><thead><tr><th>Reference</th><th class="num">Amount</th><th>Status</th><th>Channel</th><th>Created</th><th></th></tr></thead><tbody>
+{% for p in payins %}<tr><td class="mono">{{ p.reference }}</td><td class="num">{{ p.amount|money }}</td>
+<td>{% if p.status=='confirmed' %}<span class="tag ok">confirmed</span>{% elif p.status=='failed' %}<span class="tag bad">failed</span>{% else %}<span class="tag warn">{{ p.status }}</span>{% endif %}{% if p.simulated %} <span class="tag warn">simulated</span>{% endif %}</td>
+<td class="muted">{{ p.channel or '-' }}</td><td class="muted">{{ p.created_at|dt }}</td>
+<td><a href="/payins/{{ p.reference }}">Open</a></td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No pay-ins yet.</p>{% endif %}
+</div>
+<h2>New pay-in</h2>
+<div class="card"><form method="post" action="/payins" class="row">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div><label>Amount (NGN)</label><input name="amount" placeholder="250000.00" required></div>
+<div style="flex:0"><button type="submit">Create collection account</button></div>
+</form>
+{% if not user.can_receive_salary %}<p class="muted" style="font-size:13px;margin-top:10px">You must verify your email and complete KYC first.</p>{% endif %}
+</div>
+{% endblock %}

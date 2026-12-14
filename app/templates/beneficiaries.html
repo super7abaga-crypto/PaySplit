@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Beneficiaries{% endblock %}{% block content %}
+<h1>Beneficiaries</h1><p class="lede">External accounts your split rules can pay. Account names are resolved with the provider, not typed in by hand.</p>
+<div class="card">
+{% if beneficiaries %}
+<table><thead><tr><th>Name</th><th>Bank</th><th>Account</th><th>Resolution</th><th>Provider code</th></tr></thead><tbody>
+{% for b in beneficiaries %}<tr><td>{{ b.name }}</td><td>{{ b.bank_name }}</td><td class="mono">{{ b.account_number }}</td>
+<td>{% if b.resolution_status=='resolved' %}<span class="tag ok">resolved</span>{% else %}<span class="tag warn">{{ b.resolution_status }}</span>{% endif %}</td>
+<td class="mono muted">{{ b.provider_recipient_code or '-' }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No beneficiaries yet.</p>{% endif %}
+</div>
+<h2>Add a beneficiary</h2>
+<div class="card"><form method="post" action="/beneficiaries">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="row">
+<div><label>Account name</label><input name="name" required></div>
+<div><label>Account number (10 digits)</label><input name="account_number" inputmode="numeric" pattern="[0-9]{10}" required></div>
+<div><label>Bank</label><select name="bank_code" required onchange="document.getElementById('bn').value=this.options[this.selectedIndex].text">
+<option value="">Select bank</option>
+{% for bank in banks %}<option value="{{ bank.code }}">{{ bank.name }} ({{ bank.code }})</option>{% endfor %}
+</select></div>
+</div>
+<input type="hidden" name="bank_name" id="bn">
+<div style="margin-top:14px"><button type="submit">Add beneficiary</button></div>
+</form>
+<div class="muted" style="font-size:12.5px;margin-top:10px">If the provider cannot resolve the account, the beneficiary is still saved and flagged unresolved. Payouts to it will fail honestly rather than pretend to succeed.</div>
+</div>
+{% endblock %}

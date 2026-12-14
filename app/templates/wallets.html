@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Wallets{% endblock %}{% block content %}
+<h1>Wallets</h1><p class="lede">A wallet is a liability of PaySplit to you. Balances are summed from ledger lines.</p>
+<div class="grid g3">
+{% for w in wallets %}
+<div class="card"><h3>{{ w.name }}</h3><div class="kpi">{{ balances[w.id]|money }}</div>
+<div class="muted" style="font-size:12.5px">{{ w.kind }}{% if w.is_primary %} · primary{% endif %}</div>
+<div style="margin-top:10px"><a class="btn ghost sm" href="/statement?wallet_id={{ w.id }}">Statement</a></div></div>
+{% endfor %}
+</div>
+<h2>Create a wallet</h2>
+<div class="card"><form method="post" action="/wallets" class="row">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div><label>Wallet name</label><input name="name" placeholder="Rent, School fees, Savings" required></div>
+<div style="flex:0"><button type="submit">Create wallet</button></div>
+</form></div>
+{% endblock %}

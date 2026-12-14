@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <span class="pill">Nigeria · NGN · sandbox</span>
+  <h1>Your salary, split the moment it lands.</h1>
+  <p class="lede">Set fixed amounts and percentages once. When your salary pay-in is confirmed, PaySplit moves it into wallets and pays beneficiaries through a provider sandbox, recording every kobo in a double-entry ledger.</p>
+  <div class="row">
+    <div style="flex:0"><a class="btn" href="/register">Create an account</a></div>
+    <div style="flex:0"><a class="btn ghost" href="/login">Sign in</a></div>
+  </div>
+</div>
+<div class="grid g3" style="margin-top:32px">
+  <div class="card"><h3>Split engine</h3><p class="muted">Fixed amounts first, then percentages of what remains. Integer kobo, largest-remainder rounding, and the total always reconciles to the pay-in.</p></div>
+  <div class="card"><h3>Ledger first</h3><p class="muted">Every movement is a balanced journal entry with an idempotent reference. Balances are derived, never stored, and the trial balance must always be zero.</p></div>
+  <div class="card"><h3>Sandbox honest</h3><p class="muted">Paystack test keys, provider responses passed through verbatim, and anything simulated is labelled as simulated in the ledger and on screen.</p></div>
+</div>
+{% endblock %}

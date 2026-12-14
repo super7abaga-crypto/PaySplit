@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Admin · pay-ins{% endblock %}{% block content %}
+<h1>Pay-ins and test collection</h1><p class="lede">Creating a test pay-in calls Paystack for a real sandbox transfer account for the chosen user.</p>
+<div class="card"><form method="post" action="/admin/test-payin" class="row">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div><label>Verified user</label><select name="user_id" required>
+<option value="">Select a user</option>
+{% for u in users %}<option value="{{ u.id }}">{{ u.email }} · {{ u.full_name }}</option>{% endfor %}
+</select></div>
+<div><label>Amount (NGN)</label><input name="amount" placeholder="250000.00" required></div>
+<div style="flex:0"><button type="submit">Create sandbox pay-in</button></div>
+</form>
+{% if not users %}<p class="muted" style="font-size:13px;margin-top:10px">No KYC-verified users yet. Approve a user from <a href="/admin/users">Users</a> to enable test pay-ins.</p>{% endif %}
+</div>
+<h2>All pay-ins</h2>
+<div class="card">
+<table><thead><tr><th>Reference</th><th>User</th><th class="num">Amount</th><th>Status</th><th>Provider ref</th><th>Simulated</th></tr></thead><tbody>
+{% for p in payins %}<tr><td class="mono"><a href="/payins/{{ p.reference }}">{{ p.reference }}</a></td><td>{{ p.user.email }}</td>
+<td class="num">{{ p.amount|money }}</td>
+<td>{% if p.status=='confirmed' %}<span class="tag ok">confirmed</span>{% elif p.status=='failed' %}<span class="tag bad">failed</span>{% else %}<span class="tag warn">{{ p.status }}</span>{% endif %}</td>
+<td class="mono muted" style="font-size:11.5px">{{ p.provider_reference or '-' }}</td>
+<td>{{ 'yes' if p.simulated else 'no' }}</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

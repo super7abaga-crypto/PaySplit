@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}KYC{% endblock %}{% block content %}
+<h1>Identity verification</h1>
+<p class="lede">Nigeria KYC (BVN) and liveness are checked against {{ kyc.provider }} {{ kyc.mode }}.</p>
+<div class="card">
+<h3>Provider status</h3>
+{% if kyc.configured %}
+<p><span class="tag ok">configured</span> Checks run live against {{ kyc.base_url }}.</p>
+{% else %}
+<p><span class="tag bad">not configured</span> {{ kyc.required_env|join(' and ') }} are not set on this deployment, so no automated check can run. Submitting the form will tell you exactly that; it will not pretend to verify you.</p>
+{% endif %}
+<p class="muted" style="font-size:13px">Current status: <strong>{{ user.kyc_status }}</strong>{% if user.kyc_provider %} · {{ user.kyc_provider }}{% endif %}{% if user.kyc_detail %}<br>{{ user.kyc_detail }}{% endif %}</p>
+</div>
+<h2>Submit details</h2>
+<div class="card"><form method="post" action="/kyc">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="row">
+<div><label>BVN (11 digits)</label><input name="bvn" pattern="[0-9]{11}" inputmode="numeric" required></div>
+<div><label>Full name as on BVN</label><input name="full_name" required></div>
+<div><label>Date of birth</label><input name="dob" type="date"></div>
+</div>
+<label>Selfie for liveness (base64 image, optional)</label>
+<input name="selfie" placeholder="data:image/jpeg;base64,...">
+<div style="margin-top:14px"><button type="submit">Run verification</button></div>
+</form>
+<div class="muted" style="font-size:12.5px;margin-top:10px">An operator can also record a manual review from the admin console. That is labelled <span class="mono">manual_review</span> in the database, never as a provider result.</div>
+</div>
+{% endblock %}

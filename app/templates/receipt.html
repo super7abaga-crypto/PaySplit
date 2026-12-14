@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Receipt {{ payin.reference }}{% endblock %}{% block content %}
+<div class="card" style="max-width:720px;margin:0 auto">
+<div class="row" style="align-items:flex-start">
+<div><div class="logo">Pay<span>Split</span></div><div class="muted" style="font-size:13px">Salary split receipt</div></div>
+<div style="text-align:right"><div class="mono">{{ payin.reference }}</div><div class="muted" style="font-size:13px">{{ payin.confirmed_at|dt }}</div></div>
+</div>
+<hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
+<ul class="list">
+<li><span class="muted">Received by</span><span>{{ customer.full_name }} · {{ customer.email }}</span></li>
+<li><span class="muted">Amount</span><span>{{ payin.amount|money }}</span></li>
+<li><span class="muted">Channel</span><span>{{ payin.channel or '-' }}</span></li>
+<li><span class="muted">Provider reference</span><span class="mono">{{ payin.provider_reference or '-' }}</span></li>
+<li><span class="muted">Simulated</span><span>{{ 'yes — sandbox simulation' if payin.simulated else 'no' }}</span></li>
+</ul>
+{% if run %}
+<h3 style="margin-top:18px">Distribution</h3>
+<table><thead><tr><th>Destination</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+{% for a in allocations %}<tr><td>{{ a.label }} ({{ a.target_type }})</td><td class="num">{{ a.amount|money }}</td><td>{{ a.status }}</td></tr>{% endfor %}
+<tr><td class="muted">Left in Main wallet</td><td class="num">{{ run.unallocated_amount|money }}</td><td></td></tr>
+</tbody></table>
+{% endif %}
+<div class="noprint" style="margin-top:18px"><button onclick="window.print()">Print / save as PDF</button></div>
+</div>
+{% endblock %}

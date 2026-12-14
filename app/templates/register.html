@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:420px;margin:20px auto">
+  <h1>Create your account</h1>
+  <p class="lede">You'll verify your email, then complete KYC before collecting salary.</p>
+  <div class="card">
+    <form method="post" action="/register">
+      <label>Full name</label><input name="full_name" required>
+      <label>Email</label><input name="email" type="email" required>
+      <label>Password</label><input name="password" type="password" minlength="8" required>
+      <div class="muted" style="font-size:12.5px;margin-top:6px">At least 8 characters.</div>
+      <div style="margin-top:16px"><button type="submit">Create account</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

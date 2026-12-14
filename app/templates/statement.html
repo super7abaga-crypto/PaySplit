@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Statement{% endblock %}{% block content %}
+<h1>Statement</h1><p class="lede">Every line below is a ledger line. Running balance is reconstructed backwards from the current derived balance.</p>
+<div class="card">
+<form method="get" action="/statement" class="row">
+<div><label>Wallet</label><select name="wallet_id" onchange="this.form.submit()">
+<option value="">Select a wallet</option>
+{% for w in wallets %}<option value="{{ w.id }}" {{ 'selected' if wallet and wallet.id==w.id }}>{{ w.name }}</option>{% endfor %}
+</select></div>
+</form>
+</div>
+{% if wallet %}
+<h2>{{ wallet.name }}</h2>
+<div class="card">
+<table><thead><tr><th>Date</th><th>Entry</th><th>Memo</th><th class="num">Amount</th><th class="num">Balance</th></tr></thead><tbody>
+{% for row in rows %}<tr>
+<td class="muted">{{ row.entry.created_at|dt }}</td>
+<td class="mono" style="font-size:11.5px">{{ row.entry.reference }}</td>
+<td>{{ row.entry.memo }}{% if row.entry.simulated %} <span class="tag warn">simulated</span>{% endif %}</td>
+<td class="num">{{ '+' if row.delta>0 else '' }}{{ row.delta|money }}</td>
+<td class="num">{{ row.balance_after|money }}</td></tr>{% endfor %}
+</tbody></table>
+{% if not rows %}<p class="muted">No movements yet.</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

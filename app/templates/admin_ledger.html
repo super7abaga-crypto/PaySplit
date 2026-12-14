@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Admin · ledger{% endblock %}{% block content %}
+<h1>Ledger</h1>
+<p class="lede">{% if tb.balanced %}<span class="tag ok">Trial balance balances</span>{% else %}<span class="tag bad">Trial balance does not balance</span>{% endif %}
+ · debits {{ tb.total_debit|money }} · credits {{ tb.total_credit|money }}</p>
+<h2>Accounts</h2>
+<div class="card"><table><thead><tr><th>Code</th><th>Name</th><th>Type</th><th class="num">Debits</th><th class="num">Credits</th><th class="num">Balance</th></tr></thead><tbody>
+{% for a in tb.accounts %}<tr><td class="mono">{{ a.code }}</td><td>{{ a.name }}</td><td class="muted">{{ a.type }}</td>
+<td class="num">{{ a.debit|money }}</td><td class="num">{{ a.credit|money }}</td><td class="num">{{ a.balance|money }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Recent entries</h2>
+<div class="card"><table><thead><tr><th>Reference</th><th>Kind</th><th>Memo</th><th class="num">Debits</th><th class="num">Credits</th><th></th></tr></thead><tbody>
+{% for e in entries %}
+{% set d = e.lines|selectattr('direction','equalto','debit')|map(attribute='amount')|sum %}
+{% set c = e.lines|selectattr('direction','equalto','credit')|map(attribute='amount')|sum %}
+<tr><td class="mono" style="font-size:11.5px">{{ e.reference }}</td><td>{{ e.kind }}</td><td>{{ e.memo }}{% if e.simulated %} <span class="tag warn">simulated</span>{% endif %}</td>
+<td class="num">{{ d|money }}</td><td class="num">{{ c|money }}</td>
+<td>{% if d==c %}<span class="tag ok">ok</span>{% else %}<span class="tag bad">broken</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Admin · webhooks{% endblock %}{% block content %}
+<h1>Webhook log</h1><p class="lede">Raw provider callbacks with signature verdicts. Invalid signatures are stored but never applied.</p>
+<div class="card"><table><thead><tr><th>Received</th><th>Event</th><th>Signature</th><th>Processed</th><th>Note</th></tr></thead><tbody>
+{% for e in events %}<tr><td class="muted">{{ e.received_at|dt }}</td><td class="mono" style="font-size:12px">{{ e.event_type }}</td>
+<td>{% if e.signature_valid %}<span class="tag ok">valid</span>{% else %}<span class="tag bad">invalid</span>{% endif %}</td>
+<td>{% if e.processed %}<span class="tag ok">yes</span>{% else %}<span class="tag warn">no</span>{% endif %}{% if e.duplicate %} <span class="tag">duplicate</span>{% endif %}</td>
+<td class="muted" style="font-size:12.5px">{{ e.error or '' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
