@@ -7,9 +7,9 @@ PASS  statement page
 PASS  admin console  
 PASS  ledger balanced on prod  
 PASS  ledger page  
-PASS  live paystack charge created  ref=PS-6591197a8b0f4e9782dc account=1260616096
+PASS  live paystack charge created  ref=PS-4d305a538f99471f83d3 account=1231259783
 PASS  paystack reference stored  
-FAIL  simulated confirmation accepted  
+PASS  simulated confirmation accepted  
 PASS  pay-in confirmed  
-FAIL  run executed automatically  
+PASS  run executed automatically  
 PASS  books still balanced after new cycle  
